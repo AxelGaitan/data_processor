@@ -1,15 +1,30 @@
 def pedir_nombre():
-    nombre=input("Nombre del docente: ").strip()
-    return nombre
+        nombre=input("Nombre del docente: ").strip()
+        return nombre
+    
 def pedir_entero(mensaje):
-    valor = int(input(mensaje))
+    valor=-1
+    while valor<=0:
+        try:
+            valor = int(input(mensaje))
+        except ValueError:
+            print("Debe ingresar un número valido.")
     return valor
+        
+        
+            
 def pedir_flotante(mensaje):
-    valor= float (input(mensaje))
+    valor=-1
+    while valor<=0:
+        try:
+            valor= float(input(mensaje))
+        except ValueError:
+            print("Debe ingresar un número valido.")
     return valor
+
+
 def main():
     print("=== Registro semanal docente ===")
-
 
 
     nombre= pedir_nombre()
@@ -18,7 +33,9 @@ def main():
         return
     
 
-    cantidad=pedir_entero("Cantidad de clases en la semana: ")
+    cantidad = pedir_entero("Cantidad de clases en la semana: ")
+    if cantidad is None:
+        return
     if cantidad < 0:
         print("Error: la cantidad de clases no puede ser negativa.")
         return
@@ -27,14 +44,17 @@ def main():
     clase_actual= 1
 
     while clase_actual <= cantidad:
-        duracion = pedir_flotante(f"Duracion en horas de la clase {clase_actual}: ")
-        if duracion <=0:
-            print("Error: la duracion debe ser mayor que 0.")
+        duracion = pedir_flotante(f"Duración en horas de la clase {clase_actual}: ")
+        if duracion is None:
             return
+        if duracion <= 0:
+            print("Error: la duración debe ser mayor que 0.")
+            return
+            
         total_horas = total_horas + duracion
         clase_actual = clase_actual + 1
     
-    print ("---Resumen---"  )
+    print ("\n--- Resumen ---"  )
     print("Docente:", nombre)
     print("Clases registradas:", cantidad)
     print("Total de horas:",total_horas)
