@@ -1,99 +1,38 @@
-def pedir_nombre():
-        nombre=input("Nombre del docente: ").strip()
-        return nombre
-    
-def pedir_entero(mensaje):
-    valor=-1
-    while valor<=0:
-        try:
-            valor = int(input(mensaje))
-        except ValueError:
-            print("Debe ingresar un número valido.")
-    return valor
-        
-        
-            
-def pedir_flotante(mensaje):
-    valor=-1.0
-    while valor<=0:
-        try:
-            valor= float(input(mensaje))
-            if valor<= 0:
-                print("Debe ingresar un número mayor que 0.")
-        except ValueError:
-            print("Debe ingresar un número valido.")
-    return valor
+from __future__ import annotations
+
+from input_utils import ask_non_empty_string, ask_int_min, ask_float_min
+from stats import summary
 
 
-def main():
+def main() -> None:
     print("=== Registro semanal docente ===")
 
+    nombre_docente = ask_non_empty_string("Nombre del docente: ")
+    cantidad_clases = ask_int_min("Cantidad de clases en la semana: ", min_value=0)
 
-    nombre= pedir_nombre()
-    if nombre == "":
-        print("Error: el nombre no debe estar vacío.")
-        return
-    
-    
-    cantidad = pedir_entero("Cantidad de clases en la semana: ")
-    
-    duraciones= []
-    clase_actual= 1
-    
+    duraciones: list[float] = []
+    clase_actual = 1
+    while clase_actual <= cantidad_clases:
+        duracion = ask_float_min(
+            f"Duración en horas de la clase {clase_actual}: ",
+            min_value=0.0,
+            strict=True,  # estricta: debe ser > 0
+        )
+        duraciones.append(duracion)
+        clase_actual += 1
 
+    s = summary(duraciones)
 
+    print("\n--- Resumen ---")
+    print("Docente:", nombre_docente)
+    print("Clases registradas:", cantidad_clases)
+    print("Total de horas:", s["total"])
+    print("Promedio por clase:", s["average"])
+    print("Máximo:", s["max"])
+    print("Mínimo:", s["min"])
 
-    total_horas=0.0
-    clase_actual= 1
-    duraciones=[]
-    
-    
-    while clase_actual <= cantidad:
-        duracion = pedir_flotante(f"Duración en horas de la clase {clase_actual}: ")
-        duraciones.append(duracion)    
-        clase_actual=clase_actual+1
-    
-    
-    #total de las horas:
-    total_horas= 0.0
-    i= 0
-    while i < len(duraciones):
-        total_horas = total_horas + duraciones[i]
-        i = i + 1
-    
-    
-    #promedio:
-    if cantidad >0:
-        promedio = total_horas / cantidad
-    else:
-        promedio = 0.0
-        
-    #por ultimo el maximo y minimo.
-    if cantidad > 0:
-        maximo = duraciones[0]
-        minimo = duraciones[0]
-        
-        i = i
-        while i < len(duraciones):
-            v= duraciones [i]
-            if v > maximo:
-                maximo=v
-            if v < minimo:
-                minimo= v
-            i=i+1
-    else:
-            maximo = 0.0
-            minimo=0.0
-        
-    print ("\n--- Resumen ---"  )
-    print("Docente:",nombre)
-    print("Clases registradas:",cantidad)
-    print("Total de horas:",total_horas)
-    print("Promedio:",promedio)
-    print("el máximo de tiempo:",maximo)
-    print("El mínimo de tiempo:",minimo)
-    if total_horas > 10:
-        print("Estado: carga alta. Recomendación: revisar descansos y planificacion.")
+    if s["total"] > 10:
+        print("Estado: carga alta. Recomendación: revisar descansos y planificación.")
     else:
         print("Estado: carga razonable.")
 
